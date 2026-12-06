@@ -32,6 +32,15 @@ services:
         condition: service_healthy
     networks: [database-network]
 
+  migrate:
+    build: .
+    environment:
+      DATABASE_URL: ${DATABASE_MIGRATION_URL:?Set DATABASE_MIGRATION_URL in database/.env}
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    networks: [database-network]
+
 volumes:
   postgres_data:
     name: ${POSTGRES_VOLUME_NAME:-eke-ops_postgres_data}
