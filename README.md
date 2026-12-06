@@ -1,4 +1,4 @@
-# EKE-DB
+# EKE-Infra
 
 Independent PostgreSQL development service for EKE Ops. This project owns the PostgreSQL container, persistent volume and one-time development database initialization. It owns the application schema, Alembic migrations and synthetic development fixtures.
 
