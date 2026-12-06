@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in database/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in database/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in database/.env}
+    ports:
+      - "${POSTGRES_BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [database-network]
+
+  db-init:
+    image: postgres:17
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:?Set POSTGRES_USER in database/.env}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in database/.env}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in database/.env}
+      LEGACY_POSTGRES_DB: ${LEGACY_POSTGRES_DB:-eke_ops}
+    volumes:
+      - ./docker/init-dev-db.sh:/init-dev-db.sh:ro
+    entrypoint: ["sh", "/init-dev-db.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [database-network]
+
+volumes:
+  postgres_data:
+    name: ${POSTGRES_VOLUME_NAME:-eke-ops_postgres_data}
+networks:
+  database-network:
+    name: ${DATABASE_NETWORK_NAME:-eke-ops-database-network}
