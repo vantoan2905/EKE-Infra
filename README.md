@@ -16,3 +16,10 @@ If the development database is absent and a legacy `eke_ops` database exists, `d
 To stop the standalone database without deleting its volume, run `docker compose down` after stopping dependent services. Compose runs `migrate` after database initialization. It applies Alembic migrations before the API starts in the combined stack. Set `DATABASE_MIGRATION_URL` to a SQLAlchemy PostgreSQL URL with credentials matching this service; `postgres` is its container hostname.
 
 For migrations outside Compose, install Python 3.12 and dependencies from `requirements.txt`, set `DATABASE_URL` to a PostgreSQL URL reachable from the host, and run `alembic upgrade head` from this directory. The `mock_data` directory contains synthetic fixtures and seeding scripts. Do not use development credentials or fixtures for production.
+
+## OCR images
+
+The `0008_ocr_images` migration adds storage for images extracted by the OCR API.
+The existing PostgreSQL volume persists the image bytes across restarts. The
+server serves each image through an authenticated, account-scoped API route.
+Removing an account also removes the OCR images it owns.
