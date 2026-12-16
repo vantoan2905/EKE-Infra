@@ -1,12 +1,14 @@
 services:
   postgres:
     image: postgres:17
+    command: ["postgres", "-p", "${POSTGRES_CONTAINER_PORT:?Set POSTGRES_CONTAINER_PORT in .env}"]
     environment:
+      PGPORT: ${POSTGRES_CONTAINER_PORT}
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in database/.env}
       POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in database/.env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in database/.env}
     ports:
-      - "${POSTGRES_BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5433}:5432"
+      - "${POSTGRES_BIND_ADDRESS:?Set POSTGRES_BIND_ADDRESS in .env}:${POSTGRES_PORT:?Set POSTGRES_PORT in .env}:${POSTGRES_CONTAINER_PORT}"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -19,7 +21,8 @@ services:
   db-init:
     image: postgres:17
     environment:
-      PGHOST: postgres
+      PGHOST: ${POSTGRES_INTERNAL_HOST:?Set POSTGRES_INTERNAL_HOST in .env}
+      PGPORT: ${POSTGRES_CONTAINER_PORT}
       PGUSER: ${POSTGRES_USER:?Set POSTGRES_USER in database/.env}
       PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in database/.env}
       POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in database/.env}
