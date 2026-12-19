@@ -10,6 +10,7 @@
     {"id": "ws-harbor", "organization_id": "org-harbor", "name": "Research"}
   ],
   "users": [
+    {"id": "user-admin", "organization_id": "org-northstar", "name": "Jordan Admin", "role": "Organization Admin", "departments": ["engineering", "finance", "operations", "security"], "projects": ["atlas", "orion"]},
     {"id": "user-eng", "organization_id": "org-northstar", "name": "Alex Engineer", "role": "Employee", "departments": ["engineering"], "projects": ["atlas", "orion"]},
     {"id": "user-fin", "organization_id": "org-northstar", "name": "Blair Finance", "role": "Employee", "departments": ["finance"], "projects": ["atlas", "orion"]},
     {"id": "user-cross", "organization_id": "org-northstar", "name": "Casey Lead", "role": "Knowledge Manager", "departments": ["engineering", "finance"], "projects": ["atlas"]},

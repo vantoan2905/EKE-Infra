@@ -1,0 +1,15 @@
+services:
+  neo4j:
+    image: neo4j:5.26-community
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?Set NEO4J_PASSWORD for the graph service}
+    volumes:
+      - neo4j_data:/data
+    networks: [eke-network]
+  api:
+    environment:
+      NEO4J_URL: http://neo4j:7474
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?Set NEO4J_PASSWORD for the graph service}
+volumes:
+  neo4j_data:

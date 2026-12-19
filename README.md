@@ -23,3 +23,17 @@ The `0008_ocr_images` migration adds storage for images extracted by the OCR API
 The existing PostgreSQL volume persists the image bytes across restarts. The
 server serves each image through an authenticated, account-scoped API route.
 Removing an account also removes the OCR images it owns.
+
+## Document library schema
+
+Migrations `0009_document_access`, `0010_document_versions` and `0011_ocr_runs`
+add explicit access grants, version-scoped document chunks, binary artifacts,
+durable ingestion jobs and account-owned OCR drafts. Existing documents and
+chunks are backfilled into published legacy versions with their existing access
+metadata. The synthetic fixture seeds legacy published versions and an
+organization administrator identity for local membership administration.
+
+The optional `compose.graph.yaml` overlay provides Neo4j. From the workspace root,
+set `NEO4J_PASSWORD` in the shell environment and start Compose with the overlay.
+The API connects over the project network. PostgreSQL remains the canonical
+source for document evidence and authorization.

@@ -37,29 +37,88 @@ def main() -> None:
 
     for document in fixture["documents"]:
         chunks = document["chunks"]
-        statements.append(upsert("documents", {k: v for k, v in document.items() if k != "chunks"}))
+        version_id = f"{document['id']}:v{document['version']}"
+        statements.append(
+            upsert(
+                "documents",
+                {
+                    **{k: v for k, v in document.items() if k != "chunks"},
+                    "current_version_id": version_id,
+                },
+            )
+        )
+        markdown = "\n\n".join(
+            chunk["text"] for chunk in sorted(chunks, key=lambda item: item["id"])
+        )
+        statements.append(
+            upsert(
+                "document_versions",
+                {
+                    "id": version_id,
+                    "document_id": document["id"],
+                    "number": document["version"],
+                    "author_user_id": document["owner_user_id"],
+                    "status": "ready",
+                    "classification": document["classification"],
+                    "departments": document["departments"],
+                    "projects": document["projects"],
+                    "raw_markdown": markdown,
+                    "markdown": markdown,
+                    "engine": "legacy",
+                },
+            )
+        )
         statements.extend(
-            upsert("document_chunks", {**chunk, "document_id": document["id"]})
+            upsert(
+                "document_chunks",
+                {**chunk, "document_id": document["id"], "version_id": version_id},
+            )
             for chunk in chunks
         )
 
     dataset = fixture["evaluation_dataset"]
-    statements.append(upsert("evaluation_datasets", {k: v for k, v in dataset.items() if k != "cases"}))
+    statements.append(
+        upsert(
+            "evaluation_datasets", {k: v for k, v in dataset.items() if k != "cases"}
+        )
+    )
     statements.extend(
         upsert("evaluation_cases", {**case, "dataset_id": dataset["id"]})
         for case in dataset["cases"]
     )
 
     experiment = fixture["experiment"]
-    statements.append(upsert("experiments", {k: experiment[k] for k in ("id", "dataset_id", "dataset_version")}))
+    statements.append(
+        upsert(
+            "experiments",
+            {k: experiment[k] for k in ("id", "dataset_id", "dataset_version")},
+        )
+    )
     statements.extend(
-        upsert("experiment_configurations", {**config, "experiment_id": experiment["id"]})
+        upsert(
+            "experiment_configurations", {**config, "experiment_id": experiment["id"]}
+        )
         for config in experiment["configurations"]
     )
     run = experiment["example_run"]
-    statements.append(upsert("experiment_runs", {**{k: run[k] for k in ("id", "configuration_id", "status", "evaluator_version")}, "experiment_id": experiment["id"]}))
+    statements.append(
+        upsert(
+            "experiment_runs",
+            {
+                **{
+                    k: run[k]
+                    for k in ("id", "configuration_id", "status", "evaluator_version")
+                },
+                "experiment_id": experiment["id"],
+            },
+        )
+    )
     statements.extend(
-        upsert("experiment_results", {**result, "run_id": run["id"]}, key=("run_id", "case_id"))
+        upsert(
+            "experiment_results",
+            {**result, "run_id": run["id"]},
+            key=("run_id", "case_id"),
+        )
         for result in run["results"]
     )
     statements.append("COMMIT;")
