@@ -187,8 +187,10 @@
     ]
   },
   "experiment": {
-    "id": "experiment-atlas-demo", "dataset_id": "dataset-atlas-access", "dataset_version": 1,
+    "id": "experiment-atlas-demo", "name": "Atlas access-aware retrieval",
+    "dataset_id": "dataset-atlas-access", "dataset_version": 1,
     "configurations": [
+      {"id": "config-keyword", "retriever": "keyword", "top_k": 3},
       {"id": "config-dense", "retriever": "dense", "top_k": 3},
       {"id": "config-hybrid", "retriever": "hybrid", "top_k": 3}
     ],

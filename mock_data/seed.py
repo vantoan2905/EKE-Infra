@@ -91,7 +91,11 @@ def main() -> None:
     statements.append(
         upsert(
             "experiments",
-            {k: experiment[k] for k in ("id", "dataset_id", "dataset_version")},
+            {
+                **{k: experiment[k] for k in ("id", "dataset_id", "dataset_version")},
+                "name": experiment.get("name", experiment["id"]),
+                "organization_id": dataset["organization_id"],
+            },
         )
     )
     statements.extend(
@@ -110,6 +114,7 @@ def main() -> None:
                     for k in ("id", "configuration_id", "status", "evaluator_version")
                 },
                 "experiment_id": experiment["id"],
+                "dataset_version": experiment["dataset_version"],
             },
         )
     )

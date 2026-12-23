@@ -33,6 +33,17 @@ chunks are backfilled into published legacy versions with their existing access
 metadata. The synthetic fixture seeds legacy published versions and an
 organization administrator identity for local membership administration.
 
+## Experiment schema
+
+Migration `0012_experiment_runs` adds the fields needed for reproducible runs. Experiments
+get an owning organization, a name and a creator, and configurations get JSON
+`options`, such as the answer mode. Runs record the dataset version and checksum,
+a configuration snapshot, the code version, summary metrics, an error, and
+timestamps. Their status is limited to `illustrative`, `queued`, `running`,
+`succeeded` and `failed`. Each case result stores its metrics, access-violation
+chunk IDs, abstention and error. The fixture adds a `config-keyword`
+configuration that the backend can run today.
+
 The optional `compose.graph.yaml` overlay provides Neo4j. From the workspace root,
 set `NEO4J_PASSWORD` in the shell environment and start Compose with the overlay.
 The API connects over the project network. PostgreSQL remains the canonical
