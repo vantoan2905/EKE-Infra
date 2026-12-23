@@ -52,6 +52,21 @@ serves as the run queue. It also adds `traces`, one row per search, chat or agen
 request: identifiers, measurements and chunk IDs, but no document text. Traces
 are removed with their user or organization.
 
+## ERP schema
+
+Migration `0014_erp_core` adds the ERP tables, all scoped by organization:
+
+- `erp_companies`, `erp_accounts` (the chart of accounts, with a `role` for each default account) and `erp_warehouses`
+- `erp_parties` (customers and suppliers) and `erp_items`
+- `erp_documents` and `erp_document_lines`, shared by every document type
+- `erp_gl_entries`, `erp_stock_ledger_entries` and `erp_bins`, which hold current stock and value
+- `erp_naming_series`
+
+Ledger rows are never deleted when a document is cancelled. The cancellation
+adds mirror rows, and both the originals and the mirrors are marked
+`is_cancelled`. Foreign keys keep masters, warehouses and accounts from being
+deleted while documents refer to them.
+
 The optional `compose.qdrant.yaml` overlay provides Qdrant for dense and hybrid
 search. From the workspace root, run
 `docker compose -f compose.yaml -f EKE-Infra/compose.qdrant.yaml up --build`.
