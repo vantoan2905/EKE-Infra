@@ -194,7 +194,9 @@
       {"id": "config-dense", "retriever": "dense", "top_k": 3},
       {"id": "config-hybrid", "retriever": "hybrid", "top_k": 3},
       {"id": "config-dense-floor", "retriever": "dense", "top_k": 3, "options": {"dense_min_score": 0.6}},
-      {"id": "config-hybrid-floor", "retriever": "hybrid", "top_k": 3, "options": {"dense_min_score": 0.6}}
+      {"id": "config-hybrid-floor", "retriever": "hybrid", "top_k": 3, "options": {"dense_min_score": 0.6}},
+      {"id": "config-agent-keyword", "retriever": "keyword", "top_k": 3, "options": {"pipeline": "agent", "max_tool_calls": 4}},
+      {"id": "config-agent-hybrid-floor", "retriever": "hybrid", "top_k": 3, "options": {"pipeline": "agent", "max_tool_calls": 4, "dense_min_score": 0.6}}
     ],
     "example_run": {
       "id": "run-atlas-hybrid-example", "configuration_id": "config-hybrid",
