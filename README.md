@@ -44,6 +44,14 @@ timestamps. Their status is limited to `illustrative`, `queued`, `running`,
 chunk IDs, abstention and error. The fixture adds keyword configurations and dense and
 hybrid configurations with and without a `dense_min_score` floor.
 
+## Background runs and traces
+
+Migration `0013_background_runs_and_traces` adds `attempts` and `lease_until` to
+`experiment_runs` and a partial index for the worker's queue. The table then
+serves as the run queue. It also adds `traces`, one row per search, chat or agent
+request: identifiers, measurements and chunk IDs, but no document text. Traces
+are removed with their user or organization.
+
 The optional `compose.qdrant.yaml` overlay provides Qdrant for dense and hybrid
 search. From the workspace root, run
 `docker compose -f compose.yaml -f EKE-Infra/compose.qdrant.yaml up --build`.
