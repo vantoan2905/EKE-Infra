@@ -41,8 +41,14 @@ get an owning organization, a name and a creator, and configurations get JSON
 a configuration snapshot, the code version, summary metrics, an error, and
 timestamps. Their status is limited to `illustrative`, `queued`, `running`,
 `succeeded` and `failed`. Each case result stores its metrics, access-violation
-chunk IDs, abstention and error. The fixture adds a `config-keyword`
-configuration that the backend can run today.
+chunk IDs, abstention and error. The fixture adds keyword configurations and dense and
+hybrid configurations with and without a `dense_min_score` floor.
+
+The optional `compose.qdrant.yaml` overlay provides Qdrant for dense and hybrid
+search. From the workspace root, run
+`docker compose -f compose.yaml -f EKE-Infra/compose.qdrant.yaml up --build`.
+Qdrant binds to `127.0.0.1:6333` by default. Its collections are projections:
+rebuild them from PostgreSQL with `uv run eke-ops-index` in EKE-Server.
 
 The optional `compose.graph.yaml` overlay provides Neo4j. From the workspace root,
 set `NEO4J_PASSWORD` in the shell environment and start Compose with the overlay.

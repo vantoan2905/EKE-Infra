@@ -1,0 +1,27 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.13.6
+    volumes:
+      - qdrant_data:/qdrant/storage
+    ports:
+      - "${QDRANT_BIND_ADDRESS:-127.0.0.1}:${QDRANT_PORT:-6333}:6333"
+    networks: [eke-network]
+  api:
+    build:
+      args:
+        EMBEDDINGS: "1"
+    environment: &vector-environment
+      QDRANT_URL: http://qdrant:6333
+      FASTEMBED_CACHE_PATH: /models
+    volumes:
+      - embedding_models:/models
+  worker:
+    build:
+      args:
+        EMBEDDINGS: "1"
+    environment: *vector-environment
+    volumes:
+      - embedding_models:/models
+volumes:
+  qdrant_data:
+  embedding_models:

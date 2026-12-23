@@ -12,7 +12,11 @@ def sql_value(value: object) -> str:
         return "'" + value.replace("'", "''") + "'"
     if isinstance(value, list):
         return "ARRAY[" + ", ".join(sql_value(item) for item in value) + "]::text[]"
-    if isinstance(value, int):
+    if isinstance(value, dict):
+        return sql_value(json.dumps(value, sort_keys=True)) + "::jsonb"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int | float):
         return str(value)
     raise TypeError(f"Unsupported fixture value: {value!r}")
 
